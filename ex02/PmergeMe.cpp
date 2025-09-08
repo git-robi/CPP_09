@@ -45,9 +45,20 @@ void PmergeMe::setTime(struct timeval *type)
     gettimeofday(type, NULL);
 }
 
+
+void PmergeMe::printTime(std::string container)
+{
+        double timeDiff = (endTimeVec.tv_sec - startTime.tv_sec) * 1000000.0 + 
+                          (endTimeVec.tv_usec - startTime.tv_usec);
+        std::cout << "Time to process a range of " << sequenceVec.size() 
+                  << " elements with " << container << " : " 
+                  << std::fixed << std::setprecision(5) << timeDiff / 1000000.0 << " us" << std::endl;
+}
+
+
 void PmergeMe::parseInput(int argc, char **argv)
 {
-    setTime(&getStartTime());
+    setTime(&startTime);
 
     for (int i = 1; i < argc; i++)
     {
@@ -84,3 +95,75 @@ void PmergeMe::printSequence(std::vector<int> sequenceVec, int stage)
     std::cout << std::endl;
 }
 
+void PmergeMe::sortVec()
+{
+    std::vector<std::pair<int, int> > pairs;
+    int leftover;
+    bool hasLeftover = false;
+    std::vector<int> sortedVec;
+
+    for (size_t i = 0; i < sequenceVec.size() -1; i += 2)
+        pairs.push_back(std::make_pair(sequenceVec[i], sequenceVec[i+1]));
+    if (sequenceVec.size() % 2 != 0)
+    {
+        leftover = sequenceVec[sequenceVec.size() - 1];
+        hasLeftover = true;
+    }
+//sort the pairs and sort by bigs
+
+    for (std::vector<std::pair<int, int> >::iterator it = pairs.begin(); it != pairs.end(); ++it)
+    {
+        if (it->first > it->second)
+            std::swap(it->first, it->second);
+    }
+
+    // Simple bubble sort to sort pairs by their big values (second element)
+    for (size_t i = 0; i < pairs.size() - 1; ++i) {
+        for (size_t j = i + 1; j < pairs.size(); ++j) {
+            if (pairs[i].second > pairs[j].second) {
+                std::swap(pairs[i], pairs[j]);
+            }
+        }
+    }
+
+    sortedVec.push_back(pairs[0].first);
+    sortedVec.push_back(pairs[0].second);
+
+    // put all the bigs in the sorted vector
+    for (size_t i = 1; i < pairs.size(); i++)
+        sortedVec.push_back(pairs[i].second);
+
+    //insert the smalls
+
+    int small;
+    int big;
+    int limit = -1;
+    std::vector<int>::iterator pos;
+
+    for(size_t i = 1; i < pairs.size(); i++)
+    {
+        small = pairs[i].first;
+        big = pairs[i].second;
+
+        for(size_t j = 0; j < sortedVec.size(); j++)
+        {
+            if (sortedVec[j] == big)
+            {
+                limit = j;
+                break;
+            }
+        }
+        pos = std::lower_bound(sortedVec.begin(), sortedVec.begin() + limit, small);
+
+        sortedVec.insert(pos, small);
+    }
+    
+    if (hasLeftover)
+    {
+        pos = std::lower_bound(sortedVec.begin(), sortedVec.end(), leftover);
+        sortedVec.insert(pos, leftover);
+    }
+ 
+    setTime(&endTimeVec);
+    printSequence(sortedVec, AFTER);
+}

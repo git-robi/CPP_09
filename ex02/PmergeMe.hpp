@@ -5,8 +5,11 @@
 
 #include <vector>
 #include <deque>
+#include <algorithm>
+#include <utility>
 #include <iostream>
 #include <sys/time.h>
+#include <iomanip>
 
 class PmergeMe
 {
@@ -24,6 +27,7 @@ class PmergeMe
         std::vector<int> getSequenceVec();
         struct timeval getStartTime();
         void setTime(struct timeval *type);
+        void printTime(std::string container);
         
 
     private:
@@ -32,6 +36,6 @@ class PmergeMe
         std::deque<int> sequenceDeq;
         struct timeval startTime;
         struct timeval endTimeVec;
-        struct timeval endTimeDeq;
+       // struct timeval endTimeDeq;
 
 };

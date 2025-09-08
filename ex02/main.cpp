@@ -13,10 +13,10 @@ int main(int argc, char **argv)
     merge.parseInput(argc, argv);
     merge.printSequence(merge.getSequenceVec(), BEFORE);
 
-    // sort vector
+    merge.sortVec();
     //sort deque
-    // print after
     //print time
+    merge.printTime("std::vector");
 
     return 0;
 }
