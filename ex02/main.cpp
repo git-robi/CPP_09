@@ -10,13 +10,22 @@ int main(int argc, char **argv)
 
     PmergeMe merge;
 
-    merge.parseInput(argc, argv);
-    merge.printSequence(merge.getSequenceVec(), BEFORE);
-
+    merge.setTime(&merge.startTimeVec);
+    merge.parseInput(argc, argv, 1);
+   merge.printSequence(merge.getSequenceVec(), BEFORE);
     merge.sortVec();
-    //sort deque
-    //print time
+   merge.setTime(&merge.endTimeVec);
+    
+   merge.printSequence(merge.getSequenceVec(), AFTER);
+
+    merge.setTime(&merge.startTimeDeq);
+    merge.parseInput(argc, argv, 0);
+    merge.sortDeq();
+    merge.setTime(&merge.endTimeDeq);
+
     merge.printTime("std::vector");
+    merge.printTime("std::deque");
+
 
     return 0;
 }

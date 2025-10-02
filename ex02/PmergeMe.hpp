@@ -20,12 +20,17 @@ class PmergeMe
         PmergeMe& operator=(PmergeMe const &other);
         ~PmergeMe();
 
-        void parseInput(int argc, char **argv);
+        void parseInput(int argc, char **argv, bool isVec);
         void printSequence(std::vector<int> sequenceVec, int stage);
         void sortVec();
+        void sortDeq();
+
+        struct timeval startTimeVec;
+        struct timeval startTimeDeq;
+        struct timeval endTimeVec;
+        struct timeval endTimeDeq;
 
         std::vector<int> getSequenceVec();
-        struct timeval getStartTime();
         void setTime(struct timeval *type);
         void printTime(std::string container);
         
@@ -34,8 +39,5 @@ class PmergeMe
 
         std::vector<int> sequenceVec;
         std::deque<int> sequenceDeq;
-        struct timeval startTime;
-        struct timeval endTimeVec;
-       // struct timeval endTimeDeq;
 
 };
