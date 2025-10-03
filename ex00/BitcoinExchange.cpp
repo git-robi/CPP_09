@@ -1,6 +1,7 @@
 #include "BitcoinExchange.hpp"
 #include <fstream>
 #include <iostream>
+#include <cstdlib>
 
 BitcoinExchange::BitcoinExchange()
 {
@@ -30,7 +31,7 @@ void BitcoinExchange::parseDB(std::string db)
     std::string date;
     float rate;
 
-    std::ifstream file(db);
+    std::ifstream file(db.c_str());
 
     while (getline(file, line))
     {
@@ -137,7 +138,7 @@ void BitcoinExchange::findValue(std::string line)
 void BitcoinExchange::processInput(std::string input)
 {
     std::string line;
-    std::fstream file(input);
+    std::fstream file(input.c_str());
     
     getline(file, line);
     if (line != "date | value")
