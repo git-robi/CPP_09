@@ -118,7 +118,7 @@ void PmergeMe::sortVec()
             std::swap(it->first, it->second);
     }
 
-    // Simple bubble sort to sort pairs by their big values (second element)
+    // bubble sort to sort pairs by their big values (second element)
     for (size_t i = 0; i < pairs.size() - 1; ++i) {
         for (size_t j = i + 1; j < pairs.size(); ++j) {
             if (pairs[i].second > pairs[j].second) {
@@ -193,7 +193,7 @@ void PmergeMe::sortDeq()
             std::swap(it->first, it->second);
     }
 
-    // Simple bubble sort to sort pairs by their big values (second element)
+    // bubble sort to sort pairs by their big values (second element)
     for (size_t i = 0; i < pairs.size() - 1; ++i) {
         for (size_t j = i + 1; j < pairs.size(); ++j) {
             if (pairs[i].second > pairs[j].second) {
