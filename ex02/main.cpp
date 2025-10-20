@@ -12,13 +12,14 @@ int main(int argc, char **argv)
 
     merge.setTime(&merge.startTimeVec);
     merge.parseInput(argc, argv, 1);
-    merge.printSequence(merge.getSequenceVec(), BEFORE);
+   merge.printSequence(merge.getSequenceVec(), BEFORE);
     merge.sortVec();
-    merge.setTime(&merge.endTimeVec);
+   merge.setTime(&merge.endTimeVec);
     
-	merge.setTime(&merge.startTimeDeq);
+   merge.printSequence(merge.getSequenceVec(), AFTER);
+
+    merge.setTime(&merge.startTimeDeq);
     merge.parseInput(argc, argv, 0);
-	merge.printSequence(merge.getSequenceVec(), AFTER);
     merge.sortDeq();
     merge.setTime(&merge.endTimeDeq);
 

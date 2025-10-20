@@ -24,6 +24,7 @@ class PmergeMe
         void printSequence(std::vector<int> sequenceVec, int stage);
         void sortVec();
         void sortDeq();
+        std::vector<int> generateJacobsthalNumbers(int n);
 
         struct timeval startTimeVec;
         struct timeval startTimeDeq;

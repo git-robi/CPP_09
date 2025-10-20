@@ -35,12 +35,10 @@ std::vector<int> PmergeMe::getSequenceVec()
     return sequenceVec;
 }
 
-
 void PmergeMe::setTime(struct timeval *type)
 {
     gettimeofday(type, NULL);
 }
-
 
 void PmergeMe::printTime(std::string container)
 {
@@ -55,10 +53,8 @@ void PmergeMe::printTime(std::string container)
                   << std::fixed << std::setprecision(5) << timeDiff / 1000000.0 << " us" << std::endl;
 }
 
-
 void PmergeMe::parseInput(int argc, char **argv, bool isVec)
 {
-
     for (int i = 1; i < argc; i++)
     {
         for (int j = 0; argv[i][j]; j++)
@@ -96,21 +92,41 @@ void PmergeMe::printSequence(std::vector<int> sequenceVec, int stage)
     std::cout << std::endl;
 }
 
+std::vector<int> PmergeMe::generateJacobsthalNumbers(int n)
+{
+    std::vector<int> jacobsthal;
+    if (n <= 0) return jacobsthal;
+    
+    jacobsthal.push_back(1);
+    if (n == 1) return jacobsthal;
+    
+    jacobsthal.push_back(1);
+    if (n == 2) return jacobsthal;
+    
+    for (int i = 2; i < n; i++)
+    {
+        int next = jacobsthal[i-1] + 2 * jacobsthal[i-2];
+        jacobsthal.push_back(next);
+    }
+    return jacobsthal;
+}
+
 void PmergeMe::sortVec()
 {
+    if (sequenceVec.size() <= 1) return;
+    
     std::vector<std::pair<int, int> > pairs;
-    int leftover;
+    int leftover = -1;
     bool hasLeftover = false;
-    std::vector<int> sortedVec;
-
-    for (size_t i = 0; i < sequenceVec.size() -1; i += 2)
+    
+    for (size_t i = 0; i < sequenceVec.size() - 1; i += 2)
         pairs.push_back(std::make_pair(sequenceVec[i], sequenceVec[i+1]));
+    
     if (sequenceVec.size() % 2 != 0)
     {
         leftover = sequenceVec[sequenceVec.size() - 1];
         hasLeftover = true;
     }
-//sort the pairs and sort by bigs
 
     for (std::vector<std::pair<int, int> >::iterator it = pairs.begin(); it != pairs.end(); ++it)
     {
@@ -118,7 +134,6 @@ void PmergeMe::sortVec()
             std::swap(it->first, it->second);
     }
 
-    // bubble sort to sort pairs by their big values (second element)
     for (size_t i = 0; i < pairs.size() - 1; ++i) {
         for (size_t j = i + 1; j < pairs.size(); ++j) {
             if (pairs[i].second > pairs[j].second) {
@@ -127,65 +142,82 @@ void PmergeMe::sortVec()
         }
     }
 
-    sortedVec.push_back(pairs[0].first);
-    sortedVec.push_back(pairs[0].second);
-
-    // put all the bigs in the sorted vector
-    for (size_t i = 1; i < pairs.size(); i++)
-        sortedVec.push_back(pairs[i].second);
-
-    //insert the smalls
-
-    int small;
-    int big;
-    int limit = -1;
-    std::vector<int>::iterator pos;
-
-    for(size_t i = 1; i < pairs.size(); i++)
+    std::vector<int> mainChain;
+    std::vector<int> pendingElements;
+    
+    if (!pairs.empty())
     {
-        small = pairs[i].first;
-        big = pairs[i].second;
-
-        for(size_t j = 0; j < sortedVec.size(); j++)
+        mainChain.push_back(pairs[0].first);
+        mainChain.push_back(pairs[0].second);
+        
+        for (size_t i = 1; i < pairs.size(); i++)
         {
-            if (sortedVec[j] == big)
+            mainChain.push_back(pairs[i].second);
+            pendingElements.push_back(pairs[i].first);
+        }
+    }
+
+    std::vector<int> jacobsthal = generateJacobsthalNumbers(pendingElements.size() + 2);
+    std::vector<bool> inserted(pendingElements.size(), false);
+    
+    for (size_t j = 2; j < jacobsthal.size() && jacobsthal[j] <= (int)pendingElements.size(); j++)
+    {
+        int jacobsthalIndex = jacobsthal[j] - 1;
+        int prevJacobsthal = (j > 2) ? jacobsthal[j-1] : 1;
+        
+        for (int k = jacobsthalIndex; k >= prevJacobsthal && k < (int)pendingElements.size(); k--)
+        {
+            if (!inserted[k])
             {
-                limit = j;
-                break;
+                int elementToInsert = pendingElements[k];
+                int correspondingLarge = pairs[k + 1].second;
+                
+                std::vector<int>::iterator limitPos = std::find(mainChain.begin(), mainChain.end(), correspondingLarge);
+                std::vector<int>::iterator pos = std::lower_bound(mainChain.begin(), limitPos, elementToInsert);
+                mainChain.insert(pos, elementToInsert);
+                inserted[k] = true;
             }
         }
-        pos = std::lower_bound(sortedVec.begin(), sortedVec.begin() + limit, small);
-
-        sortedVec.insert(pos, small);
+    }
+    
+    for (size_t i = 0; i < pendingElements.size(); i++)
+    {
+        if (!inserted[i])
+        {
+            int elementToInsert = pendingElements[i];
+            int correspondingLarge = pairs[i + 1].second;
+            
+            std::vector<int>::iterator limitPos = std::find(mainChain.begin(), mainChain.end(), correspondingLarge);
+            std::vector<int>::iterator pos = std::lower_bound(mainChain.begin(), limitPos, elementToInsert);
+            mainChain.insert(pos, elementToInsert);
+        }
     }
     
     if (hasLeftover)
     {
-        pos = std::lower_bound(sortedVec.begin(), sortedVec.end(), leftover);
-        sortedVec.insert(pos, leftover);
+        std::vector<int>::iterator pos = std::lower_bound(mainChain.begin(), mainChain.end(), leftover);
+        mainChain.insert(pos, leftover);
     }
  
-    sequenceVec.clear();
-    sequenceVec = sortedVec;    
-    
+    sequenceVec = mainChain;
 }
 
 void PmergeMe::sortDeq()
 {
+    if (sequenceDeq.size() <= 1) return;
+    
     std::vector<std::pair<int, int> > pairs;
-    std::deque<int> sortedDeq;
-    int leftover;
+    int leftover = -1;
     bool hasLeftover = false;
-
-    for (size_t i = 0; i < sequenceDeq.size() -1; i += 2)
-        pairs.push_back(std::make_pair(sequenceVec[i], sequenceVec[i+1]));
+    
+    for (size_t i = 0; i < sequenceDeq.size() - 1; i += 2)
+        pairs.push_back(std::make_pair(sequenceDeq[i], sequenceDeq[i+1]));
+    
     if (sequenceDeq.size() % 2 != 0)
     {
-        leftover = sequenceVec[sequenceVec.size() - 1];
+        leftover = sequenceDeq[sequenceDeq.size() - 1];
         hasLeftover = true;
     }
-
-    //sort the pairs and sort by bigs
 
     for (std::vector<std::pair<int, int> >::iterator it = pairs.begin(); it != pairs.end(); ++it)
     {
@@ -193,7 +225,6 @@ void PmergeMe::sortDeq()
             std::swap(it->first, it->second);
     }
 
-    // bubble sort to sort pairs by their big values (second element)
     for (size_t i = 0; i < pairs.size() - 1; ++i) {
         for (size_t j = i + 1; j < pairs.size(); ++j) {
             if (pairs[i].second > pairs[j].second) {
@@ -202,44 +233,62 @@ void PmergeMe::sortDeq()
         }
     }
 
-    sortedDeq.push_back(pairs[0].first);
-    sortedDeq.push_back(pairs[0].second);
-
-    // put all the bigs in the sorted vector
-    for (size_t i = 1; i < pairs.size(); i++)
-        sortedDeq.push_back(pairs[i].second);
-
-            //insert the smalls
-
-    int small;
-    int big;
-    int limit = -1;
-    std::deque<int>::iterator pos;
-
-    for(size_t i = 1; i < pairs.size(); i++)
+    std::deque<int> mainChain;
+    std::vector<int> pendingElements;
+    
+    if (!pairs.empty())
     {
-        small = pairs[i].first;
-        big = pairs[i].second;
-
-        for(size_t j = 0; j < sortedDeq.size(); j++)
+        mainChain.push_back(pairs[0].first);
+        mainChain.push_back(pairs[0].second);
+        
+        for (size_t i = 1; i < pairs.size(); i++)
         {
-            if (sortedDeq[j] == big)
+            mainChain.push_back(pairs[i].second);
+            pendingElements.push_back(pairs[i].first);
+        }
+    }
+
+    std::vector<int> jacobsthal = generateJacobsthalNumbers(pendingElements.size() + 2);
+    std::vector<bool> inserted(pendingElements.size(), false);
+    
+    for (size_t j = 2; j < jacobsthal.size() && jacobsthal[j] <= (int)pendingElements.size(); j++)
+    {
+        int jacobsthalIndex = jacobsthal[j] - 1;
+        int prevJacobsthal = (j > 2) ? jacobsthal[j-1] : 1;
+        
+        for (int k = jacobsthalIndex; k >= prevJacobsthal && k < (int)pendingElements.size(); k--)
+        {
+            if (!inserted[k])
             {
-                limit = j;
-                break;
+                int elementToInsert = pendingElements[k];
+                int correspondingLarge = pairs[k + 1].second;
+                
+                std::deque<int>::iterator limitPos = std::find(mainChain.begin(), mainChain.end(), correspondingLarge);
+                std::deque<int>::iterator pos = std::lower_bound(mainChain.begin(), limitPos, elementToInsert);
+                mainChain.insert(pos, elementToInsert);
+                inserted[k] = true;
             }
         }
-        pos = std::lower_bound(sortedDeq.begin(), sortedDeq.begin() + limit, small);
-
-        sortedDeq.insert(pos, small);
+    }
+    
+    for (size_t i = 0; i < pendingElements.size(); i++)
+    {
+        if (!inserted[i])
+        {
+            int elementToInsert = pendingElements[i];
+            int correspondingLarge = pairs[i + 1].second;
+            
+            std::deque<int>::iterator limitPos = std::find(mainChain.begin(), mainChain.end(), correspondingLarge);
+            std::deque<int>::iterator pos = std::lower_bound(mainChain.begin(), limitPos, elementToInsert);
+            mainChain.insert(pos, elementToInsert);
+        }
     }
     
     if (hasLeftover)
     {
-        pos = std::lower_bound(sortedDeq.begin(), sortedDeq.end(), leftover);
-        sortedDeq.insert(pos, leftover);
+        std::deque<int>::iterator pos = std::lower_bound(mainChain.begin(), mainChain.end(), leftover);
+        mainChain.insert(pos, leftover);
     }
  
-    sequenceDeq.clear();
-    sequenceDeq = sortedDeq;
+    sequenceDeq = mainChain;
 }
